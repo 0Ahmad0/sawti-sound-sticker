@@ -108,7 +108,7 @@ footer a{color:var(--g);font-weight:800;text-decoration:none}
 <div class="band">
 <header>
   <div class="logo"><svg viewBox="0 0 512 512"><circle cx="256" cy="256" r="230" fill="#25d366"/><g fill="#0c1a14"><rect x="150" y="215" width="28" height="82" rx="14"/><rect x="200" y="170" width="28" height="172" rx="14"/><rect x="250" y="130" width="28" height="252" rx="14"/><rect x="300" y="185" width="28" height="142" rx="14"/><rect x="350" y="225" width="28" height="62" rx="14"/></g></svg>صوتي</div>
-  <button id="install" class="ghost" hidden>ثبّت التطبيق</button>
+  <div class="row"><a id="join" class="chip" style="color:var(--g);text-decoration:none;font-weight:800" target="_blank" rel="noopener" hidden>انضم للغروب</a><button id="install" class="ghost" hidden>ثبّت التطبيق</button></div>
 </header>
 
 <h1>اصنع <span>ملصقك الصوتي</span> بثوانٍ</h1>
@@ -152,10 +152,10 @@ footer a{color:var(--g);font-weight:800;text-decoration:none}
 
 <h2 style="margin-top:40px">كيف يوصل للواتساب؟</h2>
 <div class="how">
-  <div><b>١ احفظ الملصق</b><p>«اصنع الملصق الصوتي» يعطيك فيديو مربع 512×512 مع الصوت. احفظه بالمعرض (آيفون: حفظ الفيديو).</p></div>
-  <div><b>٢ افتح الملصقات بالواتساب</b><p>بأي محادثة: أيقونة الملصقات ← إنشاء (+) ← اختر الفيديو من المعرض، وفعّل الصوت.</p></div>
-  <div><b>٣ ابعته</b><p>بيوصل ملصق متحرك بصوت، والطرف الثاني يضغط أيقونة الصوت ليسمعه.</p></div>
-  <div><b>انتبه</b><p>لا تبعت الفيديو مباشرة بالمحادثة، بيوصل كفيديو عادي. والميزة لسا عم تنزل تدريجياً، فإذا ما شفت خيار الصوت حدّث الواتساب.</p></div>
+  <div><b>١ انضم للغروب</b><p>مرة وحدة بس، من زر «انضم للغروب» فوق.</p></div>
+  <div><b>٢ اصنع الملصق</b><p>سجّل، قصّ، اختر الشكل، واضغط «اصنع الملصق الصوتي». البوت بينزله بالغروب خلال ثواني.</p></div>
+  <div><b>٣ احفظه</b><p>بالغروب اضغط عالملصق ← «إضافة للمفضلة». صار عندك بصوته وبتبعته لأي حدا.</p></div>
+  <div><b>انتبه</b><p>لازم واتساب محدّث عندك وعند اللي بتبعتله، لأن ملصقات الصوت ميزة جديدة.</p></div>
 </div>
 
 <footer>
@@ -168,6 +168,8 @@ footer a{color:var(--g);font-weight:800;text-decoration:none}
 <script>
 {
 const $=id=>document.getElementById(id);
+// set these after deploying the bot (see README)
+const BOT_URL='',GROUP_LINK='';
 const FX=[
   {id:'none',n:'عادي',d:'بدون تغيير'},
   {id:'chip',n:'سنجاب',d:'صوت رفيع',rate:1.6},
@@ -354,7 +356,11 @@ $('save').onclick=async()=>{
     for(let i=0;i<7;i++){let m=0;const k=Math.floor(d.length/7);for(let j=0;j<k;j+=16)m=Math.max(m,Math.abs(d[i*k+j]));bars.push(Math.round(20+m*80))}
     paint(0,0);const thumb=img?SC.toDataURL('image/jpeg',.7):null;
     const name=$('name').value.trim()||$('cap').value.trim()||'ملصق '+new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
-    await saveVideo(vid,ext,name);step(5);
+    if(BOT_URL){const fd=new FormData();fd.append('video',vid,'s.'+ext);
+      const r=await fetch(BOT_URL+'/send',{method:'POST',body:fd}),j=await r.json().catch(()=>({}));
+      toast(r.ok?'نزل بالغروب! اضغط عليه ← إضافة للمفضلة':(j.error||'البوت ما رد، جرّب بعد شوي'))}
+    else await saveVideo(vid,ext,name);
+    step(5);
     try{await tx('readwrite',s=>s.put({id:Date.now(),name,blob,vid,ext,thumb,bars,c:col}));$('name').value='';renderLib()}catch(e){toast('الملصق نزل، بس المتصفح منع حفظه بالمكتبة')}
   }catch(e){console.error(e);toast('صار خطأ بالتصدير — جرّب كروم')}
   busy=false;$('save').disabled=false;
@@ -374,6 +380,7 @@ renderLib();
 let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
 $('install').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('install').hidden=true};
+if(GROUP_LINK){$('join').href=GROUP_LINK;$('join').hidden=false}
 if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
 }
 </script>
