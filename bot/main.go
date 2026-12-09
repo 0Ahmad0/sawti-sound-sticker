@@ -7,8 +7,11 @@ package main
 
 import (
 	"context"
+	"crypto/subtle"
+	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"html"
 	"io"
 	"log"
 	"net"
@@ -19,6 +22,7 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 
 	"github.com/mdp/qrterminal/v3"
@@ -29,10 +33,11 @@ import (
 	waLog "go.mau.fi/whatsmeow/util/log"
 	"google.golang.org/protobuf/proto"
 	_ "modernc.org/sqlite"
+	"rsc.io/qr"
 )
 
 const (
-	maxUpload  = 12 << 20 // raw video from the site
+	maxUpload  = 12 << 20  // raw video from the site
 	maxSticker = 1_000_000 // WhatsApp rejects heavier stickers
 	maxSeconds = "10"
 	cooldown   = 20 * time.Second
@@ -43,6 +48,7 @@ var (
 	group  types.JID
 	origin = env("ALLOW_ORIGIN", "*")
 	mu     sync.Mutex
+	qrCode atomic.Value             // latest login QR, shown on /setup
 	last   = map[string]time.Time{} // shortcut: never pruned, fine for thousands of IPs; add cleanup if traffic grows
 )
 
@@ -61,16 +67,29 @@ func main() {
 	must(err)
 	cli = whatsmeow.NewClient(dev, waLog.Stdout("wa", "WARN", true))
 
+	http.HandleFunc("/send", handleSend)
+	http.HandleFunc("/setup", handleSetup)
+	http.HandleFunc("/health", func(w http.ResponseWriter, _ *http.Request) {
+		fmt.Fprint(w, cli.IsConnected())
+	})
+	addr := ":" + env("PORT", "8080")
+	log.Println("listening on", addr)
+	go func() { must(http.ListenAndServe(addr, nil)) }()
+
 	if cli.Store.ID == nil {
 		qr, _ := cli.GetQRChannel(ctx)
 		must(cli.Connect())
 		for e := range qr {
 			if e.Event == "code" {
+				qrCode.Store(e.Code)
 				fmt.Println("امسح الكود من واتساب البوت: الأجهزة المرتبطة ← ربط جهاز")
 				qrterminal.GenerateHalfBlock(e.Code, qrterminal.L, os.Stdout)
 			} else {
 				log.Println("login:", e.Event)
 			}
+		}
+		if cli.Store.ID == nil {
+			log.Fatal("QR expired without login; restart and scan again") // hosts like Railway restart us automatically
 		}
 	} else {
 		must(cli.Connect())
@@ -89,13 +108,43 @@ func main() {
 		}
 	}
 
-	http.HandleFunc("/send", handleSend)
-	http.HandleFunc("/health", func(w http.ResponseWriter, _ *http.Request) {
-		fmt.Fprint(w, cli.IsConnected())
-	})
-	addr := ":" + env("PORT", "8080")
-	log.Println("listening on", addr)
-	must(http.ListenAndServe(addr, nil))
+	select {}
+}
+
+// handleSetup shows the login QR, then the bot's groups with their JIDs. Guarded by ADMIN_KEY.
+func handleSetup(w http.ResponseWriter, r *http.Request) {
+	key := os.Getenv("ADMIN_KEY")
+	if key == "" || subtle.ConstantTimeCompare([]byte(r.URL.Query().Get("key")), []byte(key)) != 1 {
+		http.NotFound(w, r)
+		return
+	}
+	w.Header().Set("Content-Type", "text/html; charset=utf-8")
+	fmt.Fprint(w, `<!DOCTYPE html><html dir="rtl" lang="ar"><meta name="viewport" content="width=device-width"><body style="font:18px system-ui;max-width:640px;margin:40px auto;padding:0 16px">`)
+	if cli.Store.ID == nil {
+		code, _ := qrCode.Load().(string)
+		if code == "" {
+			fmt.Fprint(w, `<meta http-equiv="refresh" content="3"><p>عم جهّز الكود…</p>`)
+			return
+		}
+		c, err := qr.Encode(code, qr.L)
+		if err != nil {
+			http.Error(w, "qr", 500)
+			return
+		}
+		c.Scale = 8
+		fmt.Fprintf(w, `<meta http-equiv="refresh" content="10"><h2>امسح بواتساب رقم البوت</h2><p>الإعدادات ← الأجهزة المرتبطة ← ربط جهاز</p><img alt="QR" style="width:100%%;max-width:400px" src="data:image/png;base64,%s">`, base64.StdEncoding.EncodeToString(c.PNG()))
+		return
+	}
+	gs, err := cli.GetJoinedGroups(r.Context())
+	if err != nil {
+		http.Error(w, "groups: "+err.Error(), 502)
+		return
+	}
+	fmt.Fprintf(w, `<h2>البوت مربوط ✓</h2><p>الغروب الحالي: <code>%s</code></p><p>انسخ الـ JID تبع غروبك وحطه بـ GROUP_JID:</p><ul>`, html.EscapeString(group.String()))
+	for _, g := range gs {
+		fmt.Fprintf(w, `<li>%s<br><code>%s</code></li>`, html.EscapeString(g.Name), html.EscapeString(g.JID.String()))
+	}
+	fmt.Fprint(w, `</ul>`)
 }
 
 func handleSend(w http.ResponseWriter, r *http.Request) {
