@@ -37,7 +37,7 @@ header{display:flex;align-items:center;justify-content:space-between;gap:12px}
 .bg i:nth-child(2){width:34vw;height:34vw;background:var(--c);bottom:-10vw;left:-8vw;animation-delay:-5s}
 .bg i:nth-child(3){width:22vw;height:22vw;background:#1fa3ff;top:40%;left:40%;opacity:.15;animation-delay:-9s}
 @keyframes fl{to{transform:translate(4vw,6vh) scale(1.15)}}
-h1{font-size:clamp(32px,6vw,52px);line-height:1.05;margin:28px 0 8px;text-wrap:balance}
+h1{font-size:clamp(32px,6vw,52px);line-height:1.35;margin:28px 0 8px;text-wrap:balance}
 h1 span{background:linear-gradient(90deg,var(--g),#9cffc6);-webkit-background-clip:text;background-clip:text;color:transparent}
 .lead{color:var(--mute);max-width:60ch;margin:0 0 24px}
 .studio{background:color-mix(in srgb,var(--card) 85%,transparent);backdrop-filter:blur(14px);border-radius:32px;padding:clamp(16px,3vw,32px);box-shadow:0 30px 80px -30px #000a,inset 0 1px 0 #ffffff14}
@@ -65,30 +65,39 @@ input[type=range]{width:100%;accent-color:var(--g);height:28px}
 .row input[type=text]{flex:1 1 200px;min-height:48px;border-radius:999px;border:2px solid var(--bg2);background:var(--bg);padding:0 18px;font-size:16px}
 .cta{background:var(--g);color:#06140d;font-weight:800;padding:0 26px}
 .wa{background:#25d366;color:#06140d;font-weight:800}
-.design{display:grid;grid-template-columns:minmax(0,220px) minmax(0,1fr);gap:18px;align-items:center;margin:8px 0 18px;padding:16px;border-radius:var(--r);background:var(--bg)}
-.design canvas{width:100%;aspect-ratio:1;border-radius:24px;background:repeating-conic-gradient(#ffffff10 0 25%,transparent 0 50%) 0 0/24px 24px}
+.design{display:grid;grid-template-columns:minmax(0,300px) minmax(0,1fr);gap:20px;align-items:start;margin:8px 0 18px;padding:16px;border-radius:var(--r);background:var(--bg)}
+.design canvas{width:100%;aspect-ratio:1;border-radius:24px;background:repeating-conic-gradient(#ffffff10 0 25%,transparent 0 50%) 0 0/24px 24px;touch-action:none;cursor:grab}
+.design canvas:active{cursor:grabbing}
+.seg{display:flex;flex-wrap:wrap;gap:6px}
+.seg button{min-height:40px;padding:0 14px;font-size:14px}
+.seg button.on{background:var(--g);color:#06140d;font-weight:800}
+.lbl{font-size:13px;color:var(--mute);margin-bottom:-6px}
+.hint{margin:0;font-size:13px;color:var(--mute)}
+.sw.tc button{width:36px;height:36px}
 .dctl{display:grid;gap:12px}
 .sw{display:flex;gap:8px;flex-wrap:wrap}
-.sw button{width:44px;height:44px;padding:0;border:3px solid transparent}
+.sw button{width:44px;height:44px;padding:0;border:3px solid transparent;box-shadow:inset 0 0 0 2px #ffffff26}
 .sw button.on{border-color:var(--ink);transform:scale(1.1)}
 .dctl input[type=text]{min-height:48px;border-radius:999px;border:2px solid var(--bg2);background:var(--card);padding:0 18px;font-size:16px}
 .chip{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:0 18px;border-radius:999px;border:2px solid var(--bg2);cursor:pointer}
-.st{background-size:cover!important;background-position:center!important}
-.st .acts{flex-wrap:wrap}
 .prog{height:6px;border-radius:9px;background:var(--bg2);overflow:hidden;margin-top:12px}
 .prog i{display:block;height:100%;width:0;background:var(--g);transition:width .1s linear}
-@media(max-width:600px){.design{grid-template-columns:1fr}.design canvas{max-width:240px;margin:auto}}
+@media(max-width:700px){.design{grid-template-columns:1fr}.design canvas{max-width:300px;margin:auto;display:block}}
 .lib-h{display:flex;justify-content:space-between;align-items:end;gap:12px;margin-top:40px}
-h2{font-size:28px;margin:0}
-.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:14px;margin-top:16px}
+h2{font-size:28px;line-height:1.4;margin:0}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:14px;margin-top:16px}
 .st{position:relative;aspect-ratio:1;border-radius:28px;padding:14px;display:flex;flex-direction:column;justify-content:space-between;color:#06140d;font-weight:800;overflow:hidden;animation:pop .5s cubic-bezier(.3,1.6,.5,1) both}
 .st .pad{position:absolute;inset:0;border-radius:inherit;background:transparent;min-height:0}
 .st.play{animation:boing .45s}
+.st .th{position:relative;flex:1;min-height:0;width:100%;object-fit:contain;pointer-events:none;margin:6px 0}
+.st.play .th{animation:boing .45s infinite}
 .st .bars{display:flex;gap:4px;align-items:center;height:40px}
 .st .bars i{flex:1;background:#06140d55;border-radius:4px;transition:height .2s}
 .st.play .bars i{animation:eq .4s ease-in-out infinite alternate}
 .st .acts{position:relative;display:flex;gap:6px;z-index:1}
-.st .acts button{min-height:36px;padding:0 12px;font-size:13px;background:#06140d22;color:#06140d}
+.st .acts button{min-height:36px;padding:0 12px;font-size:13px;background:#06140d22;color:#06140d;flex:none}
+.st .x{position:absolute;top:10px;inset-inline-end:10px;z-index:2;width:32px;height:32px;min-height:32px;padding:0;font-size:18px;background:#06140d22;color:#06140d}
+.st .nm{position:relative;padding-inline-end:34px;pointer-events:none;line-height:1.3;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 @keyframes pop{from{transform:scale(.3) rotate(-8deg);opacity:0}}
 @keyframes boing{30%{transform:scale(.9)}60%{transform:scale(1.06)}}
 @keyframes eq{to{height:20%}}
@@ -134,11 +143,23 @@ footer a{color:var(--g);font-weight:800;text-decoration:none}
   </div>
   <div class="fx" id="fx"></div>
   <div class="design">
-    <canvas id="stk" width="512" height="512" aria-label="معاينة الملصق"></canvas>
+    <canvas id="stk" width="512" height="512" tabindex="0" aria-label="معاينة الملصق، الأسهم بتحرك الصورة"></canvas>
     <div class="dctl">
       <div class="row"><label class="chip">صورة للملصق<input id="img" type="file" accept="image/*" hidden></label><button class="ghost" id="noimg" hidden>شيل الصورة</button></div>
-      <input type="text" id="cap" placeholder="كلمة على الملصق… مثلاً: هههه" maxlength="18">
-      <div class="sw" id="sw" aria-label="لون الملصق"></div>
+      <div class="trim" id="imgCtl" hidden>
+        <span>تكبير</span><input type="range" id="zoom" min="20" max="300" value="100" aria-label="تكبير الصورة">
+        <span>تدوير</span><input type="range" id="rot" min="-180" max="180" value="0" aria-label="تدوير الصورة">
+      </div>
+      <div class="lbl">الإطار</div>
+      <div class="seg" id="shape" role="group" aria-label="الإطار"><button data-v="card" class="on">بطاقة</button><button data-v="circle">دائرة</button><button data-v="free">بلا خلفية</button></div>
+      <div class="lbl">لون الإطار</div>
+      <div class="sw" id="sw" aria-label="لون الإطار"></div>
+      <input type="text" id="cap" placeholder="كلمة على الملصق… مثلاً: هههه" maxlength="18" aria-label="كلمة على الملصق">
+      <div class="trim"><span>حجم الخط</span><input type="range" id="capSize" min="28" max="120" value="64" aria-label="حجم الخط"></div>
+      <div class="sw tc" id="tc" aria-label="لون الكلام"></div>
+      <div class="lbl">الحركة مع الصوت</div>
+      <div class="seg" id="anim" role="group" aria-label="الحركة"><button data-v="bounce" class="on">نطّ</button><button data-v="shake">اهتزاز</button><button data-v="pulse">نبض</button><button data-v="none">ثابت</button></div>
+      <p class="hint">اسحب الصورة أو الكلام لتحركهم. كبّر بإصبعين أو بعجلة الماوس.</p>
     </div>
   </div>
   <div class="row">
@@ -183,7 +204,7 @@ const FX=[
   {id:'fast',n:'سريع',d:'أسرع ×1.3',rate:1.3},
 ];
 const COLORS=['#25d366','#ff6b5b','#ffd23f','#5ce1ff','#c89bff','#ff9fd2'];
-const MAX_SEC=15,STK_SEC=5; // WhatsApp keeps the first 5s of a video sticker's audio
+const MAX_SEC=15,STK_SEC=10,FPS=10; // sound stickers carry up to ~10s of audio
 let ctx,buf=null,fx='none',rec=null,player=null,lastBlob=null;
 const ac=()=>ctx||(ctx=new (window.AudioContext||window.webkitAudioContext)());
 
@@ -229,7 +250,7 @@ document.addEventListener('drop',e=>{e.preventDefault();const f=e.dataTransfer.f
 
 async function load(blob){
   try{buf=await ac().decodeAudioData(await blob.arrayBuffer())}catch(e){toast('ما قدرت أقرأ هذا الملف');return}
-  if(buf.duration>STK_SEC){$('tB').value=Math.round(STK_SEC/buf.duration*1000);toast(`اخترت أول ${STK_SEC} ثواني — هذا حد ملصق الواتساب`)}else $('tB').value=1000;
+  if(buf.duration>STK_SEC){$('tB').value=Math.round(STK_SEC/buf.duration*1000);toast(`اخترت أول ${STK_SEC} ثواني، هاد حد ملصق الواتساب`)}else $('tB').value=1000;
   $('tA').value=0;$('empty').hidden=true;$('trimBox').hidden=false;['play','save','share'].forEach(i=>$(i).disabled=false);step(3);drawBuf();
 }
 $('tA').oninput=$('tB').oninput=e=>{const a=$('tA'),b=$('tB');if(+a.value>+b.value-20){e.target===a?a.value=+b.value-20:b.value=+a.value+20}step(3);drawBuf()};
@@ -267,41 +288,71 @@ async function preview(){
 $('play').onclick=()=>buf&&preview();
 
 /* ---------- sticker designer ---------- */
-const SC=$('stk'),sg=SC.getContext('2d');let img=null,col=0,anNode=null;
+const SC=$('stk'),sg=SC.getContext('2d'),TC=['#ffffff','#06140d','#ffd23f','#ff6b5b'];let img=null,col=0,anNode=null;
+const D={x:0,y:0,zoom:1,rot:0,shape:'card',anim:'bounce',cx:0,cy:150,cs:64,tc:0};
+const FMT=SC.toDataURL('image/webp').startsWith('data:image/webp')?'webp':'png'; // Safari can't encode WebP
+const clamp=(v,a,b)=>Math.min(b,Math.max(a,v));
 const an=()=>anNode||(anNode=Object.assign(ac().createAnalyser(),{fftSize:512}));
-$('sw').innerHTML=COLORS.map((c,i)=>`<button style="background:${c}" class="${i?'':'on'}" data-i="${i}" aria-label="لون ${i+1}"></button>`).join('');
-$('sw').onclick=e=>{const b=e.target.closest('button');if(!b)return;col=+b.dataset.i;[...$('sw').children].forEach(x=>x.classList.toggle('on',x===b))};
-$('img').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=new Image();i.onload=()=>{img=i;$('noimg').hidden=false;step(4)};i.src=URL.createObjectURL(f)};
-$('noimg').onclick=()=>{img=null;$('noimg').hidden=true};
+const swatch=(id,list,key,label)=>{$(id).innerHTML=list.map((c,i)=>`<button style="background:${c}" class="${i?'':'on'}" data-i="${i}" aria-label="${label} ${i+1}"></button>`).join('');
+  $(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;key(+b.dataset.i);[...$(id).children].forEach(x=>x.classList.toggle('on',x===b))}};
+swatch('sw',COLORS,i=>col=i,'لون');swatch('tc',TC,i=>D.tc=i,'لون الكلام');
+for(const id of ['shape','anim'])$(id).onclick=e=>{const b=e.target.closest('button');if(!b)return;D[id]=b.dataset.v;[...$(id).children].forEach(x=>x.classList.toggle('on',x===b));step(4)};
+$('img').onchange=e=>{const f=e.target.files[0];e.target.value='';if(!f)return;const i=new Image();i.onload=()=>{img=i;Object.assign(D,{x:0,y:0,rot:0});setZoom(1);$('rot').value=0;$('noimg').hidden=$('imgCtl').hidden=false;step(4)};i.src=URL.createObjectURL(f)};
+$('noimg').onclick=()=>{img=null;$('noimg').hidden=$('imgCtl').hidden=true};
+const setZoom=z=>{D.zoom=clamp(z,.2,3);$('zoom').value=Math.round(D.zoom*100)};
+$('zoom').oninput=e=>D.zoom=e.target.value/100;$('rot').oninput=e=>D.rot=+e.target.value;$('capSize').oninput=e=>D.cs=+e.target.value;
+const font=()=>`800 ${D.cs}px Alexandria,sans-serif`;
 const level=()=>{if(!anNode)return 0;const a=new Uint8Array(anNode.fftSize);anNode.getByteTimeDomainData(a);let m=0;for(const v of a)m=Math.max(m,Math.abs(v-128)/128);return m};
 let smooth=0;
-function paint(t,amp){
-  smooth+=(amp-smooth)*.35;const k=1+smooth*.22,r=Math.sin(t*6)*smooth*.12,W=512;
-  sg.clearRect(0,0,W,W);sg.save();sg.translate(256,256);sg.rotate(r);sg.scale(k,k);
-  sg.fillStyle=COLORS[col];sg.beginPath();sg.roundRect(-210,-210,420,420,110);sg.fill();
-  if(img){sg.save();sg.beginPath();sg.roundRect(-196,-196,392,392,98);sg.clip();const z=Math.max(392/img.width,392/img.height);sg.drawImage(img,-img.width*z/2,-img.height*z/2,img.width*z,img.height*z);sg.restore()}
-  else{sg.fillStyle='#06140d';for(let i=0;i<5;i++){const h=60+Math.abs(Math.sin(t*3+i))*40+smooth*160*[.5,.8,1,.8,.5][i];sg.beginPath();sg.roundRect(-130+i*56,-h/2-30,36,h,18);sg.fill()}}
+function paint(t,amp,ease=.35){
+  smooth+=(amp-smooth)*ease;const s=smooth,W=512;let k=1,r=0,dx=0,dy=0;
+  if(D.anim==='bounce'){k=1+s*.22;r=Math.sin(t*6)*s*.12}
+  else if(D.anim==='pulse')k=1+s*.35;
+  else if(D.anim==='shake'){dx=Math.sin(t*47)*s*24;dy=Math.cos(t*39)*s*16;r=Math.sin(t*31)*s*.08}
+  sg.clearRect(0,0,W,W);sg.save();sg.translate(256+dx,256+dy);sg.rotate(r);sg.scale(k,k);
+  const free=D.shape==='free',path=n=>{sg.beginPath();D.shape==='circle'?sg.arc(0,0,n,0,7):sg.roundRect(-n,-n,2*n,2*n,n*.26)};
+  if(!free){sg.fillStyle=COLORS[col];path(210);sg.fill()}
+  if(img){sg.save();if(!free){path(196);sg.clip()}
+    sg.translate(D.x,D.y);sg.rotate(D.rot*Math.PI/180);
+    const z=(free?Math.min(440/img.width,440/img.height):Math.max(392/img.width,392/img.height))*D.zoom; // free: whole image (cut-outs); framed: fill
+    sg.drawImage(img,-img.width*z/2,-img.height*z/2,img.width*z,img.height*z);sg.restore()}
+  else{sg.fillStyle=free?COLORS[col]:'#06140d';for(let i=0;i<5;i++){const h=60+Math.abs(Math.sin(t*3+i))*40+s*160*[.5,.8,1,.8,.5][i];sg.beginPath();sg.roundRect(-130+i*56,-h/2-30,36,h,18);sg.fill()}}
   const cap=$('cap').value.trim();
-  if(cap){sg.font='800 64px Alexandria,sans-serif';sg.textAlign='center';sg.lineJoin='round';sg.lineWidth=14;sg.strokeStyle='#06140d';sg.fillStyle='#fff';const y=img?150:140;sg.strokeText(cap,0,y,380);sg.fillText(cap,0,y,380)}
+  if(cap){sg.font=font();sg.textAlign='center';sg.textBaseline='middle';sg.lineJoin='round';sg.lineWidth=D.cs*.22;
+    sg.strokeStyle=D.tc===1?'#ffffff':'#06140d';sg.fillStyle=TC[D.tc];sg.strokeText(cap,D.cx,D.cy,440);sg.fillText(cap,D.cx,D.cy,440)}
   sg.restore();
 }
 (function idle(t){if(!SC._rec)paint(t/1000,level()||Math.max(0,Math.sin(t/400))*.08);requestAnimationFrame(idle)})(0);
 
+// drag the image or the caption, pinch or wheel to zoom
+const pts=new Map();let drag=null,pinch=null;
+const toC=e=>{const r=SC.getBoundingClientRect();return{x:(e.clientX-r.left)/r.width*512-256,y:(e.clientY-r.top)/r.height*512-256}};
+const onCap=p=>{const cap=$('cap').value.trim();if(!cap)return false;sg.font=font();const w=Math.min(440,sg.measureText(cap).width)/2;return Math.abs(p.x-D.cx)<w+16&&Math.abs(p.y-D.cy)<D.cs*.7};
+SC.onpointerdown=e=>{SC.setPointerCapture(e.pointerId);const p=toC(e);pts.set(e.pointerId,p);
+  if(pts.size===2){const[a,b]=[...pts.values()];pinch={d:Math.hypot(a.x-b.x,a.y-b.y)||1,z:D.zoom};drag=null;return}
+  drag={what:onCap(p)?'cap':img?'img':null,p}};
+SC.onpointermove=e=>{if(!pts.has(e.pointerId))return;const p=toC(e);pts.set(e.pointerId,p);
+  if(pinch&&pts.size===2){const[a,b]=[...pts.values()];setZoom(pinch.z*Math.hypot(a.x-b.x,a.y-b.y)/pinch.d);return}
+  if(!drag||!drag.what)return;const dx=p.x-drag.p.x,dy=p.y-drag.p.y;drag.p=p;
+  if(drag.what==='cap'){D.cx=clamp(D.cx+dx,-220,220);D.cy=clamp(D.cy+dy,-220,220)}else{D.x=clamp(D.x+dx,-400,400);D.y=clamp(D.y+dy,-400,400)}};
+SC.onpointerup=SC.onpointercancel=e=>{pts.delete(e.pointerId);if(pts.size<2)pinch=null;if(!pts.size)drag=null};
+SC.addEventListener('wheel',e=>{if(!img)return;e.preventDefault();setZoom(D.zoom*(e.deltaY<0?1.08:1/1.08))},{passive:false});
+SC.onkeydown=e=>{const m={ArrowLeft:[-8,0],ArrowRight:[8,0],ArrowUp:[0,-8],ArrowDown:[0,8]}[e.key];if(!m||!img)return;e.preventDefault();D.x+=m[0];D.y+=m[1]};
+
 function clip(out,sec){if(out.duration<=sec)return out;const n=Math.floor(sec*out.sampleRate),b=ac().createBuffer(1,n,out.sampleRate);b.copyToChannel(out.getChannelData(0).subarray(0,n),0);return b}
-// Records the canvas + audio in real time; MP4 where the browser can (Chrome 126+, Safari), WebM otherwise
-async function stickerVideo(){
-  const out=clip(await render(),STK_SEC);await ac().resume();
-  const dest=ac().createMediaStreamDestination(),a=ac().createAnalyser(),s=ac().createBufferSource();a.fftSize=512;s.buffer=out;s.connect(a);a.connect(dest);s.connect(ac().destination);
-  const mime=['video/mp4;codecs=avc1.42E01E,mp4a.40.2','video/mp4;codecs=avc1.42E01E,opus','video/mp4','video/webm;codecs=vp9,opus','video/webm'].find(m=>MediaRecorder.isTypeSupported(m));
-  const stream=new MediaStream([...SC.captureStream(30).getVideoTracks(),...dest.stream.getAudioTracks()]);
-  const mr=new MediaRecorder(stream,{mimeType:mime,videoBitsPerSecond:2e6}),chunks=[];mr.ondataavailable=e=>e.data.size&&chunks.push(e.data);
-  const prev=anNode;anNode=a;SC._rec=true;$('prog').hidden=false;const t0=performance.now();
-  return new Promise(ok=>{
-    mr.onstop=()=>{SC._rec=false;anNode=prev;$('prog').hidden=true;$('prog').firstChild.style.width=0;ok({blob:new Blob(chunks,{type:mime.split(';')[0]}),ext:mime.includes('mp4')?'mp4':'webm',out})};
-    mr.start();s.start();
-    (function frame(){if(!SC._rec)return;const e=(performance.now()-t0)/1000;paint(e,level());$('prog').firstChild.style.width=Math.min(100,e/out.duration*100)+'%';requestAnimationFrame(frame)})();
-    s.onended=()=>setTimeout(()=>mr.state!=='inactive'&&mr.stop(),200);
-  });
+// One transparent frame per 1/FPS s, moving with the loudness of that slice; the bot turns them into an animated WebP
+async function stickerFrames(out){
+  const d=out.getChannelData(0),n=Math.max(1,Math.ceil(out.duration*FPS)),win=Math.floor(out.sampleRate/FPS),list=[];
+  SC._rec=true;smooth=0;$('prog').hidden=false;
+  try{for(let i=0;i<n;i++){let m=0;for(let j=i*win;j<Math.min(d.length,(i+1)*win);j+=4)m=Math.max(m,Math.abs(d[j]));
+    paint(i/FPS,Math.min(1,m),.7);list.push(await new Promise(ok=>SC.toBlob(ok,'image/'+FMT,.85)));$('prog').firstChild.style.width=(i+1)/n*100+'%'}}
+  finally{SC._rec=false;$('prog').hidden=true;$('prog').firstChild.style.width=0}
+  return list;
+}
+async function sendToBot(frames,audio,fps,fmt){
+  const fd=new FormData();fd.append('fps',fps);fd.append('audio',audio,'a.wav');frames.forEach((f,i)=>fd.append('frame',f,`f${i}.${fmt}`));
+  const r=await fetch(BOT_URL+'/send',{method:'POST',body:fd}),j=await r.json().catch(()=>({}));
+  toast(r.ok?'نزل بالغروب! اضغط عليه ← إضافة للمفضلة':(j.error||'البوت ما رد، جرّب بعد شوي'));
 }
 
 /* ---------- WAV encode (WhatsApp plays it as audio) ---------- */
@@ -343,28 +394,25 @@ const esc=s=>String(s).replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
 async function renderLib(){
   const list=(await all()).sort((a,b)=>b.id-a.id);
   $('count').textContent=list.length?list.length+' ملصق':'';
-  $('lib').innerHTML=list.length?list.map((s,i)=>`<div class="st" style="background:${s.thumb?`linear-gradient(#0000 40%,#000a),url(${s.thumb})`:COLORS[s.c%COLORS.length]};${s.thumb?'color:#fff;':''}animation-delay:${i*50}ms" data-id="${s.id}">
+  $('lib').innerHTML=list.length?list.map((s,i)=>`<div class="st" style="background:${COLORS[s.c%COLORS.length]};animation-delay:${i*50}ms" data-id="${s.id}">
     <button class="pad" data-a="play" aria-label="تشغيل ${esc(s.name)}"></button>
-    <div style="position:relative;pointer-events:none">${esc(s.name)}</div>
-    <div class="bars">${s.bars.map((h,j)=>`<i style="height:${h}%;animation-delay:${j*60}ms"></i>`).join('')}</div>
-    <div class="acts">${s.vid?`<button data-a="vid">ملصق</button>`:''}<button data-a="share">صوت</button><button data-a="del" aria-label="حذف">حذف</button></div></div>`).join('')
+    <div class="nm">${esc(s.name)}</div>
+    ${s.thumb?`<img class="th" src="${esc(s.thumb)}" alt="">`:`<div class="bars">${s.bars.map((h,j)=>`<i style="height:${h}%;animation-delay:${j*60}ms"></i>`).join('')}</div>`}
+    <div class="acts">${s.frames&&BOT_URL?`<button data-a="grp">للغروب</button>`:''}${s.vid?`<button data-a="vid">ملصق</button>`:''}<button data-a="share">صوت</button></div><button data-a="del" class="x" aria-label="حذف">×</button></div>`).join('')
     :`<div class="none">لسا ما عندك ملصقات. سجّل أول واحد فوق.</div>`;
 }
 let busy=false;
 $('save').onclick=async()=>{
-  if(!buf||busy)return;busy=true;$('save').disabled=true;toast('عم جهّز الملصق… خليك هون');
+  if(!buf||busy)return;busy=true;$('save').disabled=true;
   try{
-    const {blob:vid,ext,out}=await stickerVideo(),blob=wav(out),d=out.getChannelData(0),bars=[];
+    const out=clip(await render(),STK_SEC),frames=await stickerFrames(out),blob=wav(out),d=out.getChannelData(0),bars=[];
     for(let i=0;i<7;i++){let m=0;const k=Math.floor(d.length/7);for(let j=0;j<k;j+=16)m=Math.max(m,Math.abs(d[i*k+j]));bars.push(Math.round(20+m*80))}
-    paint(0,0);const thumb=img?SC.toDataURL('image/jpeg',.7):null;
+    paint(0,0,1);const thumb=SC.toDataURL('image/'+FMT,.6);
     const name=$('name').value.trim()||$('cap').value.trim()||'ملصق '+new Date().toLocaleTimeString('ar',{hour:'2-digit',minute:'2-digit'});
-    if(BOT_URL){const fd=new FormData();fd.append('video',vid,'s.'+ext);
-      const r=await fetch(BOT_URL+'/send',{method:'POST',body:fd}),j=await r.json().catch(()=>({}));
-      toast(r.ok?'نزل بالغروب! اضغط عليه ← إضافة للمفضلة':(j.error||'البوت ما رد، جرّب بعد شوي'))}
-    else await saveVideo(vid,ext,name);
+    try{await tx('readwrite',s=>s.put({id:Date.now(),name,blob,frames,fps:FPS,fmt:FMT,thumb,bars,c:col}));$('name').value='';renderLib()}catch(e){toast('المتصفح منع الحفظ بالمكتبة')}
+    if(BOT_URL){toast('عم ابعته للغروب…');await sendToBot(frames,blob,FPS,FMT)}else toast('انحفظ بالمكتبة. بيوصل للغروب لما يتفعّل البوت');
     step(5);
-    try{await tx('readwrite',s=>s.put({id:Date.now(),name,blob,vid,ext,thumb,bars,c:col}));$('name').value='';renderLib()}catch(e){toast('الملصق نزل، بس المتصفح منع حفظه بالمكتبة')}
-  }catch(e){console.error(e);toast('صار خطأ بالتصدير — جرّب كروم')}
+  }catch(e){console.error(e);toast('ما وصل للبوت، جرّب كمان شوي')}
   busy=false;$('save').disabled=false;
 };
 let cur=null;
@@ -374,6 +422,7 @@ $('lib').onclick=async e=>{
   if(b.dataset.a==='play'){if(cur)cur.pause();cur=new Audio(URL.createObjectURL(s.blob));card.classList.add('play');cur.onended=()=>card.classList.remove('play');cur.play().catch(()=>card.classList.remove('play'))}
   if(b.dataset.a==='share')shareBlob(s.blob,s.name);
   if(b.dataset.a==='vid')saveVideo(s.vid,s.ext,s.name);
+  if(b.dataset.a==='grp'){toast('عم ابعته للغروب…');sendToBot(s.frames,s.blob,s.fps,s.fmt).catch(()=>toast('ما وصل للبوت، جرّب كمان شوي'))}
   if(b.dataset.a==='del'){card.style.transition='.3s';card.style.transform='scale(0)';await tx('readwrite',st=>st.delete(id));setTimeout(renderLib,300)}
 };
 renderLib();

@@ -14,6 +14,7 @@ import (
 	"html"
 	"io"
 	"log"
+	"mime/multipart"
 	"net"
 	"net/http"
 	"os"
@@ -37,7 +38,8 @@ import (
 )
 
 const (
-	maxUpload  = 12 << 20  // raw video from the site
+	maxUpload  = 30 << 20 // frames + audio from the site (PNG frames on Safari are big)
+	maxFrames  = 200
 	maxSticker = 1_000_000 // WhatsApp rejects heavier stickers
 	maxSeconds = "10"
 	cooldown   = 20 * time.Second
@@ -172,33 +174,33 @@ func handleSend(w http.ResponseWriter, r *http.Request) {
 	mu.Unlock()
 
 	r.Body = http.MaxBytesReader(w, r.Body, maxUpload)
-	f, _, err := r.FormFile("video")
-	if err != nil {
-		fail(w, 400, "missing video")
+	if err := r.ParseMultipartForm(8 << 20); err != nil {
+		fail(w, 413, "الملف كبير")
 		return
 	}
-	defer f.Close()
+	defer r.MultipartForm.RemoveAll()
 	dir, err := os.MkdirTemp("", "stk")
 	if err != nil {
 		fail(w, 500, "tmp")
 		return
 	}
 	defer os.RemoveAll(dir)
-	in := filepath.Join(dir, "in")
-	data, err := io.ReadAll(f)
-	if err != nil {
-		fail(w, 413, "الملف كبير")
-		return
-	}
-	if err := os.WriteFile(in, data, 0o600); err != nil {
-		fail(w, 500, "write")
-		return
-	}
 
-	webp, ogg, secs, err := convert(dir, in)
+	var webp, ogg []byte
+	var secs uint32
+	if frames := r.MultipartForm.File["frame"]; len(frames) > 0 {
+		webp, ogg, secs, err = fromFrames(dir, frames, r.MultipartForm.File["audio"], r.FormValue("fps"))
+	} else if v := r.MultipartForm.File["video"]; len(v) == 1 { // older site versions send a video
+		in := filepath.Join(dir, "in")
+		if err = savePart(v[0], in); err == nil {
+			webp, ogg, secs, err = convert(dir, in)
+		}
+	} else {
+		err = fmt.Errorf("no frames or video")
+	}
 	if err != nil {
 		log.Println("convert:", err)
-		fail(w, 422, "ما قدرت حوّل الفيديو")
+		fail(w, 422, "ما قدرت جهّز الملصق")
 		return
 	}
 	if err := sendSticker(r.Context(), webp, ogg, secs); err != nil {
@@ -209,31 +211,109 @@ func handleSend(w http.ResponseWriter, r *http.Request) {
 	json.NewEncoder(w).Encode(map[string]bool{"ok": true})
 }
 
-// convert makes a 512x512 animated WebP under 1 MB and a mono 48 kHz Ogg/Opus track.
+// fromFrames builds the sticker from the site's transparent frames (WebP or PNG) plus its WAV.
+func fromFrames(dir string, frames, audio []*multipart.FileHeader, fpsField string) (webp, ogg []byte, secs uint32, err error) {
+	if len(frames) > maxFrames || len(audio) != 1 {
+		return nil, nil, 0, fmt.Errorf("bad parts: %d frames, %d audio", len(frames), len(audio))
+	}
+	fps, _ := strconv.Atoi(fpsField)
+	if fps < 1 || fps > 30 {
+		fps = 10
+	}
+	ext := ""
+	for i, fh := range frames {
+		data, e := readPart(fh)
+		if e != nil {
+			return nil, nil, 0, e
+		}
+		kind := sniff(data) // never trust the filename from the browser
+		if kind == "" || (ext != "" && kind != ext) {
+			return nil, nil, 0, fmt.Errorf("frame %d is not webp/png", i)
+		}
+		ext = kind
+		if e := os.WriteFile(filepath.Join(dir, fmt.Sprintf("f%03d.%s", i, ext)), data, 0o600); e != nil {
+			return nil, nil, 0, e
+		}
+	}
+	in := filepath.Join(dir, "audio")
+	if err = savePart(audio[0], in); err != nil {
+		return
+	}
+	if webp, err = animWebp(dir, []string{"-framerate", strconv.Itoa(fps), "-i", filepath.Join(dir, "f%03d."+ext)}, ""); err != nil {
+		return
+	}
+	ogg, secs, err = opus(dir, in)
+	return
+}
+
+// convert makes the sticker from a video (older site versions).
 func convert(dir, in string) (webp, ogg []byte, secs uint32, err error) {
-	vf := "fps=15,scale=512:512:force_original_aspect_ratio=decrease,format=rgba,pad=512:512:-1:-1:color=black@0"
+	if webp, err = animWebp(dir, []string{"-i", in, "-t", maxSeconds}, "fps=15,"); err != nil {
+		return
+	}
+	ogg, secs, err = opus(dir, in)
+	return
+}
+
+// animWebp encodes a 512x512 transparent animated WebP, shrinking until it is under 1 MB.
+func animWebp(dir string, input []string, vfPrefix string) ([]byte, error) {
 	out := filepath.Join(dir, "s.webp")
-	for _, q := range []string{"60", "40", "25", "12"} {
-		if err = ff("-i", in, "-t", maxSeconds, "-vf", vf, "-c:v", "libwebp_anim", "-loop", "0", "-q:v", q, "-an", out); err != nil {
-			return
-		}
-		if webp, err = os.ReadFile(out); err != nil || len(webp) <= maxSticker {
-			break
+	for _, side := range []string{"512", "384", "320"} {
+		vf := vfPrefix + "scale=" + side + ":" + side + ":force_original_aspect_ratio=decrease,format=rgba,pad=512:512:-1:-1:color=black@0"
+		for _, q := range []string{"60", "40", "25"} {
+			args := append(append([]string{}, input...), "-vf", vf, "-c:v", "libwebp_anim", "-loop", "0", "-q:v", q, "-an", out)
+			if err := ff(args...); err != nil {
+				return nil, err
+			}
+			b, err := os.ReadFile(out)
+			if err != nil || len(b) <= maxSticker {
+				return b, err
+			}
 		}
 	}
-	if len(webp) > maxSticker {
-		return nil, nil, 0, fmt.Errorf("webp too big: %d", len(webp))
-	}
+	return nil, fmt.Errorf("webp still over %d bytes", maxSticker)
+}
+
+// opus converts any audio to mono 48 kHz Ogg/Opus, the format WhatsApp uses for sticker audio.
+func opus(dir, in string) ([]byte, uint32, error) {
 	oo := filepath.Join(dir, "a.ogg")
-	if err = ff("-i", in, "-t", maxSeconds, "-vn", "-ac", "1", "-ar", "48000", "-c:a", "libopus", "-b:a", "48k", oo); err != nil {
-		return
+	if err := ff("-i", in, "-t", maxSeconds, "-vn", "-ac", "1", "-ar", "48000", "-c:a", "libopus", "-b:a", "48k", oo); err != nil {
+		return nil, 0, err
 	}
-	if ogg, err = os.ReadFile(oo); err != nil {
-		return
+	b, err := os.ReadFile(oo)
+	if err != nil {
+		return nil, 0, err
 	}
 	d, _ := exec.Command("ffprobe", "-v", "error", "-show_entries", "format=duration", "-of", "csv=p=0", oo).Output()
 	f, _ := strconv.ParseFloat(strings.TrimSpace(string(d)), 64)
-	return webp, ogg, uint32(f + 0.5), nil
+	return b, uint32(f + 0.5), nil
+}
+
+func sniff(b []byte) string {
+	switch {
+	case len(b) >= 12 && string(b[:4]) == "RIFF" && string(b[8:12]) == "WEBP":
+		return "webp"
+	case len(b) >= 8 && string(b[:8]) == "\x89PNG\r\n\x1a\n":
+		return "png"
+	}
+	return ""
+}
+
+func readPart(fh *multipart.FileHeader) ([]byte, error) {
+	f, err := fh.Open()
+	if err != nil {
+		return nil, err
+	}
+	defer f.Close()
+	return io.ReadAll(f)
+}
+
+func savePart(fh *multipart.FileHeader, path string) error {
+	b, err := readPart(fh)
+	if err != nil {
+		return err
+	}
+	return os.WriteFile(path, b, 0o600)
 }
 
 func ff(args ...string) error {
