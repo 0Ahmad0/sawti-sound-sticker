@@ -21,6 +21,25 @@
 6. افتح `https://الدومين/setup?key=ADMIN_KEY` وامسح الـ QR من واتساب **رقم البوت** (الأجهزة المرتبطة ← ربط جهاز).
 7. بعد الربط نفس الصفحة بتعرضلك غروبات البوت. انسخ الـ JID وحطه بمتغير `GROUP_JID`.
 
+### البوت مجاناً على موبايل أندرويد قديم (Termux)
+1. نزّل **Termux** من F-Droid (نسخة Google Play قديمة).
+2. بـ Termux:
+
+       pkg install -y golang ffmpeg git cloudflared
+       git clone https://github.com/0Ahmad0/sawti-sound-sticker && cd sawti-sound-sticker/bot
+       go build -o bot .
+       termux-wake-lock
+       ADMIN_KEY=كلمة-سر ALLOW_ORIGIN=https://0ahmad0.github.io ./bot
+
+3. بجلسة Termux تانية (اسحب من اليسار ← New session):
+
+       cloudflared tunnel --url http://localhost:8080
+
+   بيعطيك رابط `https://xxxx.trycloudflare.com`. هاد هو `BOT_URL`، وصفحة الربط بتصير `رابط/setup?key=...`.
+4. خلي الموبايل عالشاحن وعالواي فاي، وطفّي «تحسين البطارية» لـ Termux.
+
+الرابط المؤقت بيتغير كل ما تعيد تشغيل cloudflared. لرابط ثابت متل `bot.ahmadalhariri.dev`، اعمل Named Tunnel إذا كان الدومين على Cloudflare.
+
 ### البوت على VPS
     cd bot && docker build -t sawti-bot .
     docker run -d --restart=always -p 8080:8080 -v sawti-data:/data -e ADMIN_KEY=... -e ALLOW_ORIGIN=https://0ahmad0.github.io sawti-bot
