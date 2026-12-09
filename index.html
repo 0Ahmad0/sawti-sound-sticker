@@ -182,7 +182,7 @@ footer a{color:var(--g);font-weight:800;text-decoration:none}
 </div>
 
 <footer>
-  <div><div style="color:var(--mute);font-size:14px">تصميم وتطوير</div><div style="font-size:20px;font-weight:800">أحمد الحريري</div></div>
+  <div><div style="color:var(--mute);font-size:14px">تصميم وتطوير</div><div style="font-size:20px;font-weight:800">أحمد الحريري</div><div style="color:var(--mute);font-size:13px">نسخة 5</div></div>
   <a href="https://ahmadalhariri.dev" target="_blank" rel="noopener">ahmadalhariri.dev ←</a>
 </footer>
 </div>
@@ -432,7 +432,11 @@ let deferred=null;
 addEventListener('beforeinstallprompt',e=>{e.preventDefault();deferred=e;$('install').hidden=false});
 $('install').onclick=async()=>{if(!deferred)return;deferred.prompt();await deferred.userChoice;deferred=null;$('install').hidden=true};
 if(GROUP_LINK){$('join').href=GROUP_LINK;$('join').hidden=false}
-if('serviceWorker' in navigator&&location.protocol==='https:')navigator.serviceWorker.register('sw.js').catch(()=>{});
+if('serviceWorker' in navigator&&location.protocol==='https:'){
+  const had=!!navigator.serviceWorker.controller;let done=false;
+  navigator.serviceWorker.addEventListener('controllerchange',()=>{if(had&&!done){done=true;location.reload()}}); // swap to the new version right away
+  navigator.serviceWorker.register('sw.js').catch(()=>{});
+}
 }
 </script>
 </body>
